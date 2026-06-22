@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/Tasks.dart';
+import 'package:flutter_application_1/models/Pair.dart';
 
 void main() {
   runApp(const MyApp());
@@ -26,7 +28,6 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  // Controllers ------------------------------------------------------------
   final _signController = TextEditingController();
   final _nameController = TextEditingController();
   final _factorialController = TextEditingController();
@@ -39,7 +40,6 @@ class _HomeScreenState extends State<HomeScreen> {
   final _calcBController = TextEditingController();
   final _evenOddController = TextEditingController();
 
-  // Output state -------------------------------------------------------------
   String _signResult = '';
   String _nullSafetyResult = '';
   String _factorialResult = '';
@@ -65,7 +65,6 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
-  // Task 1 -------------------------------------------------------------------
   void _onCheckSign() {
     final input = int.tryParse(_signController.text);
     if (input == null) {
@@ -75,7 +74,6 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() => _signResult = checkSignUsingTernaryOp(input));
   }
 
-  // Task 2 -------------------------------------------------------------------
   void _onCheckNullSafety() {
     final text = _nameController.text.trim();
     setState(
@@ -84,7 +82,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // Task 3 -------------------------------------------------------------------
   void _onCalculateFactorial() {
     final input = int.tryParse(_factorialController.text);
     if (input == null) {
@@ -100,7 +97,6 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  // Task 4 -------------------------------------------------------------------
   void _onSwap() {
     final first = int.tryParse(_swapFirstController.text);
     final second = int.tryParse(_swapSecondController.text);
@@ -117,7 +113,6 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() => _swapResult = '$before\n$after');
   }
 
-  // Task 5 -------------------------------------------------------------------
   void _onShowUserDetails() {
     final name = _userNameController.text.trim();
     final ageText = _userAgeController.text.trim();
@@ -131,7 +126,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // Task 6 -------------------------------------------------------------------
   void _onCalculate() {
     final a = num.tryParse(_calcAController.text);
     final b = num.tryParse(_calcBController.text);
@@ -147,7 +141,6 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  // Task 7 -------------------------------------------------------------------
   void _onCheckEvenOdd() {
     final input = int.tryParse(_evenOddController.text);
     if (input == null) {
@@ -155,6 +148,7 @@ class _HomeScreenState extends State<HomeScreen> {
       return;
     }
     setState(() => _evenOddResult = showEvenAndOddNum(isEven, input));
+    
   }
 
   @override
@@ -423,79 +417,3 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Original logic — function names kept identical to the console version.
-// Inputs now come from the UI instead of stdin, and results are returned
-// as Strings instead of being printed, so they can be shown on screen.
-// ---------------------------------------------------------------------------
-
-String checkSignUsingTernaryOp(int num) {
-  return num > 0
-      ? "Positive"
-      : num < 0
-      ? "Negative"
-      : "Zero";
-}
-
-String workingWithNullSafety(String? name) {
-  name = name ?? "Guest";
-  return "Name is $name";
-}
-
-num factorial(int num) {
-  if (num < 0) {
-    throw ArgumentError("Negative numbers are not allowed");
-  } else if (num == 0 || num == 1) {
-    return 1;
-  } else {
-    return num * factorial(num - 1);
-  }
-}
-
-class Pair<T> {
-  T first;
-  T second;
-
-  Pair(this.first, this.second);
-}
-
-void swap<T>(Pair<T> pair) {
-  T temp = pair.first;
-  pair.first = pair.second;
-  pair.second = temp;
-}
-
-String printUserDetails({
-  String? name = "Unknown",
-  int? age = 0,
-  String? country = "NA",
-}) {
-  return "Name: $name, Age: $age, Country: $country";
-}
-
-Function calculate(String operation) {
-  switch (operation) {
-    case '+':
-      return (num a, num b) => a + b;
-    case '-':
-      return (num a, num b) => a - b;
-    case '*':
-      return (num a, num b) => a * b;
-    case '/':
-      return (num a, num b) => a / b;
-    case "**":
-      return (num a, num b) => a * a;
-    case '%':
-      return (num a, num b) => a % b;
-    default:
-      throw ArgumentError("Invalid operation");
-  }
-}
-
-bool isEven(int num) {
-  return num % 2 == 0;
-}
-
-String showEvenAndOddNum(bool Function(int) isEven, int num) {
-  return isEven(num) ? "$num is even" : "$num is odd";
-}
