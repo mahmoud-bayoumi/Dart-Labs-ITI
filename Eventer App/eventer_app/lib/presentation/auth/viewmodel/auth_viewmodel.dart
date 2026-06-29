@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:eventer_app/core/utils/storage_service.dart';
 
-/// ViewModel for all Auth screens (Sign In, Sign Up, Verification, Reset).
 class AuthViewModel extends ChangeNotifier {
   bool _isLoading = false;
   bool _obscurePassword = true;
@@ -29,12 +29,37 @@ class AuthViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  // TODO: replace with real auth when wiring Cubit
   Future<bool> signIn(String email, String password) async {
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
-    await Future.delayed(const Duration(seconds: 1));
+    await Future.delayed(const Duration(milliseconds: 800));
+
+    final storage = StorageService.instance;
+    final user = await storage.getSignedUpUser();
+
+    if (user == null) {
+      _errorMessage = 'No account found. Please sign up first.';
+      _isLoading = false;
+      notifyListeners();
+      return false;
+    }
+
+    if (user['email'] != email || user['password'] != password) {
+      _errorMessage = 'Invalid email or password.';
+      _isLoading = false;
+      notifyListeners();
+      return false;
+    }
+
+    await storage.setLoggedIn(true);
+
+    if (_rememberMe) {
+      await storage.saveRememberedCredentials(email, password);
+    } else {
+      await storage.clearRememberedCredentials();
+    }
+
     _isLoading = false;
     notifyListeners();
     return true;
@@ -44,7 +69,10 @@ class AuthViewModel extends ChangeNotifier {
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
-    await Future.delayed(const Duration(seconds: 1));
+    await Future.delayed(const Duration(milliseconds: 800));
+
+    await StorageService.instance.saveSignedUpUser(name, email, password);
+
     _isLoading = false;
     notifyListeners();
     return true;

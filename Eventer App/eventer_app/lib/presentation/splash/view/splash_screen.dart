@@ -3,7 +3,6 @@ import 'package:eventer_app/presentation/splash/view/views/event_hub_logo.dart';
 import 'package:eventer_app/presentation/splash/viewmodel/splash_viewmodel.dart';
 import 'package:flutter/material.dart';
 
-/// Splash screen — gradient EventHub logo, routes to Onboarding after 2s.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -22,9 +21,13 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   void _onVmChanged() {
-    if (_vm.navigateToOnboarding && mounted) {
-      Navigator.pushReplacementNamed(context, AppRoutes.onboarding);
-    }
+    if (_vm.destination == null || !mounted) return;
+    final route = switch (_vm.destination!) {
+      SplashDestination.onboarding => AppRoutes.onboarding,
+      SplashDestination.signIn => AppRoutes.signIn,
+      SplashDestination.main => AppRoutes.main,
+    };
+    Navigator.pushReplacementNamed(context, route);
   }
 
   @override

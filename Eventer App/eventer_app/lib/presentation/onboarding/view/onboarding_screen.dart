@@ -1,5 +1,6 @@
 import 'package:eventer_app/app/routes.dart';
 import 'package:eventer_app/core/constants/app_colors.dart';
+import 'package:eventer_app/core/utils/storage_service.dart';
 import 'package:eventer_app/presentation/onboarding/view/views/onboarding_bottom_panel.dart';
 import 'package:eventer_app/presentation/onboarding/view/views/onboarding_image_section.dart';
 import 'package:eventer_app/presentation/onboarding/viewmodel/onboarding_viewmodel.dart';
@@ -29,12 +30,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     super.dispose();
   }
 
-  void _goToSignIn() =>
+  Future<void> _goToSignIn() async {
+    await StorageService.instance.setOnboardingDone();
+    if (mounted) {
       Navigator.pushReplacementNamed(context, AppRoutes.signIn);
+    }
+  }
 
-  void _next() {
+  Future<void> _next() async {
     if (_vm.isLastPage) {
-      _goToSignIn();
+      await _goToSignIn();
     } else {
       _pageController.nextPage(
         duration: const Duration(milliseconds: 400),

@@ -10,7 +10,7 @@ class EventDetailsViewModel extends ChangeNotifier {
   }
 
   final String _eventId;
-  final _repo = const EventRepositoryImpl();
+  final _repo = EventRepositoryImpl();
 
   bool _isLoading = true;
   EventModel? _event;

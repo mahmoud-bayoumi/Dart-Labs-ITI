@@ -3,6 +3,7 @@ import 'package:eventer_app/app/routes.dart';
 import 'package:eventer_app/core/constants/app_colors.dart';
 import 'package:eventer_app/core/constants/app_dimens.dart';
 import 'package:eventer_app/core/constants/app_text_styles.dart';
+import 'package:eventer_app/core/locale/app_localizations_x.dart';
 import 'package:eventer_app/presentation/auth/view/views/auth_back_app_bar.dart';
 import 'package:eventer_app/widgets/app_button.dart';
 import 'package:eventer_app/widgets/app_text_field.dart';
@@ -33,7 +34,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Reset Password', style: AppTextStyles.h1),
+            Text(context.l10n.resetPassword, style: AppTextStyles.h1),
             const SizedBox(height: 12),
             Text(
               'Enter your email address and we will\nsend you a reset link.',
@@ -42,14 +43,14 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
             const SizedBox(height: 32),
             AppTextField(
               controller: _ctrl,
-              hint: 'abc@email.com',
+              hint: context.l10n.emailHint,
               keyboardType: TextInputType.emailAddress,
               leadingIcon: const Icon(Icons.email_outlined,
                   size: 20, color: AppColors.textSecondary),
             ),
             const SizedBox(height: 32),
             AppButton(
-              label: 'Send Reset Link',
+              label: context.l10n.sendCode,
               onPressed: () =>
                   Navigator.pushNamed(context, AppRoutes.verification),
             ),

@@ -7,6 +7,7 @@ import 'package:eventer_app/presentation/event_details/view/event_details_screen
 import 'package:eventer_app/presentation/notifications/view/notifications_screen.dart';
 import 'package:eventer_app/presentation/onboarding/view/onboarding_screen.dart';
 import 'package:eventer_app/presentation/profile/view/profile_screen.dart';
+import 'package:eventer_app/presentation/search/view/search_screen.dart';
 import 'package:eventer_app/presentation/search/view/see_all_screen.dart';
 import 'package:eventer_app/presentation/splash/view/splash_screen.dart';
 import 'package:eventer_app/app/main_shell.dart';
@@ -24,6 +25,7 @@ abstract final class AppRoutes {
   static const seeAll = '/see-all';
   static const notifications = '/notifications';
   static const profile = '/profile';
+  static const search = '/search';
 }
 
 /// Route generator used by [MaterialApp.onGenerateRoute].
@@ -49,11 +51,14 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       final eventId = args is String ? args : '';
       return _slide(EventDetailsScreen(eventId: eventId));
     case AppRoutes.seeAll:
-      return _slide(const SeeAllScreen());
+      final type = args is String ? args : 'all';
+      return _slide(SeeAllScreen(type: type));
     case AppRoutes.notifications:
       return _slide(const NotificationsScreen());
     case AppRoutes.profile:
       return _slide(const ProfileScreen());
+    case AppRoutes.search:
+      return _fade(const SearchScreen());
     default:
       return _fade(const SplashScreen());
   }

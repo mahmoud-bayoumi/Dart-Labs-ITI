@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:eventer_app/core/constants/app_colors.dart';
 import 'package:eventer_app/core/constants/app_dimens.dart';
 import 'package:eventer_app/core/constants/app_text_styles.dart';
+import 'package:eventer_app/core/locale/app_localizations_x.dart';
+import 'package:eventer_app/data/repositories/favorites_service.dart';
 import 'package:eventer_app/presentation/event_details/view/views/attendee_card.dart';
 import 'package:eventer_app/presentation/event_details/view/views/buy_ticket_bar.dart';
 import 'package:eventer_app/presentation/event_details/view/views/event_hero.dart';
@@ -11,14 +13,6 @@ import 'package:eventer_app/presentation/event_details/viewmodel/event_details_v
 import 'package:eventer_app/widgets/error_state.dart';
 import 'package:eventer_app/widgets/loading_indicator.dart';
 
-/// Event Details screen — Figma-matched layout.
-/// - Full-bleed hero image with back arrow + bookmark overlay
-/// - Floating white card with attendee avatars + Invite button
-/// - Title (large, bold)
-/// - Info rows: date/time, venue (with colored icon boxes)
-/// - Organizer row with Follow button
-/// - About Event section
-/// - BUY TICKET button with price + arrow
 class EventDetailsScreen extends StatefulWidget {
   const EventDetailsScreen({super.key, required this.eventId});
   final String eventId;
@@ -47,7 +41,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
     return Scaffold(
       backgroundColor: AppColors.white,
       body: ListenableBuilder(
-        listenable: _vm,
+        listenable: Listenable.merge([_vm, FavoritesService.instance]),
         builder: (context, _) {
           if (_vm.isLoading) return const LoadingIndicator();
           if (_vm.error != null) {
@@ -59,7 +53,6 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
             children: [
               CustomScrollView(
                 slivers: [
-                  // ── Hero image ──────────────────────────────────────────
                   SliverToBoxAdapter(
                     child: EventHero(
                       event: event,
@@ -67,7 +60,6 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                       topPadding: topPadding,
                     ),
                   ),
-                  // ── Content ─────────────────────────────────────────────
                   SliverToBoxAdapter(
                     child: Stack(
                       clipBehavior: Clip.none,
@@ -77,9 +69,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              // Attendee + Invite row
                               const AttendeeCard(),
-                              // Event title
                               Padding(
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: AppDimens.pagePadding),
@@ -92,7 +82,6 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                                 ),
                               ),
                               const SizedBox(height: 20),
-                              // Date/time info row
                               InfoRow(
                                 icon: Icons.calendar_month_outlined,
                                 iconColor: AppColors.primary,
@@ -101,7 +90,6 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                                 subtitle: 'Tuesday, 4:00PM – 9:00PM',
                               ),
                               const SizedBox(height: 16),
-                              // Venue info row
                               InfoRow(
                                 icon: Icons.location_on_outlined,
                                 iconColor: AppColors.primary,
@@ -110,18 +98,16 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                                 subtitle: event.location,
                               ),
                               const SizedBox(height: 20),
-                              // Organizer
                               if (_vm.organizer != null)
                                 OrganizerRow(organizer: _vm.organizer!),
                               const SizedBox(height: 20),
-                              // About Event
                               Padding(
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: AppDimens.pagePadding),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text('About Event',
+                                    Text(context.l10n.about,
                                         style: AppTextStyles.h2),
                                     const SizedBox(height: 8),
                                     Text(
@@ -143,7 +129,6 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                   ),
                 ],
               ),
-              // ── Bottom "Buy Ticket" button ──────────────────────────────
               Positioned(
                 left: 0,
                 right: 0,

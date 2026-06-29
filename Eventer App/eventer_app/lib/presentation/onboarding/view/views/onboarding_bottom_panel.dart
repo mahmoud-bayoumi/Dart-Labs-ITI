@@ -1,6 +1,7 @@
 import 'package:eventer_app/core/constants/app_colors.dart';
 import 'package:eventer_app/core/constants/app_text_styles.dart';
-import 'package:eventer_app/presentation/onboarding/view/views/onboarding_pages.dart';
+import 'package:eventer_app/core/locale/app_localizations_x.dart';
+
 import 'package:eventer_app/presentation/onboarding/viewmodel/onboarding_viewmodel.dart';
 import 'package:flutter/material.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
@@ -25,7 +26,24 @@ class OnboardingBottomPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final page = onboardingPages[currentPage];
+    String getTitle(int index) {
+      switch (index) {
+        case 0: return context.l10n.onboardingTitle1;
+        case 1: return context.l10n.onboardingTitle2;
+        case 2: return context.l10n.onboardingTitle3;
+        default: return '';
+      }
+    }
+
+    String getSubtitle(int index) {
+      switch (index) {
+        case 0: return context.l10n.onboardingSubtitle1;
+        case 1: return context.l10n.onboardingSubtitle2;
+        case 2: return context.l10n.onboardingSubtitle3;
+        default: return '';
+      }
+    }
+
     return Positioned(
       left: 0,
       right: 0,
@@ -43,7 +61,7 @@ class OnboardingBottomPanel extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Text(
-              page.title,
+              getTitle(currentPage),
               style: AppTextStyles.h1.copyWith(
                 color: AppColors.white,
                 fontWeight: FontWeight.w700,
@@ -53,7 +71,7 @@ class OnboardingBottomPanel extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              page.subtitle,
+              getSubtitle(currentPage),
               style: AppTextStyles.bodySmall.copyWith(
                 color: AppColors.white.withValues(alpha: 0.75),
               ),
@@ -68,7 +86,7 @@ class OnboardingBottomPanel extends StatelessWidget {
                 GestureDetector(
                   onTap: onSkip,
                   child: Text(
-                    'Skip',
+                    context.l10n.skip,
                     style: AppTextStyles.body.copyWith(
                       color: AppColors.white.withValues(alpha: 0.6),
                     ),
@@ -90,7 +108,7 @@ class OnboardingBottomPanel extends StatelessWidget {
                 GestureDetector(
                   onTap: onNext,
                   child: Text(
-                    isLastPage ? 'Start' : 'Next',
+                    isLastPage ? context.l10n.getStarted : context.l10n.next,
                     style: AppTextStyles.body.copyWith(
                       color: AppColors.white,
                       fontWeight: FontWeight.w700,

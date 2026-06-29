@@ -4,15 +4,10 @@ import '../core/constants/app_colors.dart';
 import '../core/constants/app_dimens.dart';
 import '../core/constants/app_text_styles.dart';
 import '../data/models/event_model.dart';
+import '../data/repositories/favorites_service.dart';
 
 enum EventCardVariant { horizontal, vertical, featured }
 
-/// Reusable event card. Supports three visual variants:
-/// - [horizontal] — compact row card used in "Nearby You" lists.
-/// - [vertical] — taller card used in "See All Events" grid.
-/// - [featured] — wide card used in the horizontal upcoming carousel.
-///
-/// [event] is the data source. [onTap] navigates to Event Details.
 class EventCard extends StatelessWidget {
   const EventCard({
     super.key,
@@ -29,28 +24,34 @@ class EventCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return switch (variant) {
       EventCardVariant.horizontal => _HorizontalCard(event: event, onTap: onTap),
-      EventCardVariant.vertical => _VerticalCard(event: event, onTap: onTap),
-      EventCardVariant.featured => _FeaturedCard(event: event, onTap: onTap),
+      EventCardVariant.vertical   => _VerticalCard(event: event, onTap: onTap),
+      EventCardVariant.featured   => _FeaturedCard(event: event, onTap: onTap),
     };
   }
 }
 
-// ── Featured Card (Upcoming carousel) ─────────────────────────────────────────
-// Matches Figma: image fills card, date badge top-left, bookmark top-right,
-// event title + attendees + location overlaid at bottom.
-
+// ─────────────────────────────────────────────────────────────────────────────
+// Featured card
+// ─────────────────────────────────────────────────────────────────────────────
 class _FeaturedCard extends StatelessWidget {
   const _FeaturedCard({required this.event, this.onTap});
   final EventModel event;
   final VoidCallback? onTap;
 
+  String get _day {
+    final parts = event.date.split(' ');
+    return parts.isNotEmpty ? parts[0] : '';
+  }
+
+  String get _month {
+    final parts = event.date.split(' ');
+    return parts.length > 1
+        ? parts[1].replaceAll(',', '').toUpperCase().substring(0, 3)
+        : '';
+  }
+
   @override
   Widget build(BuildContext context) {
-    // Parse the day and month from date string like "14 December, 2021"
-    final parts = event.date.split(' ');
-    final day = parts.isNotEmpty ? parts[0] : '';
-    final month = parts.length > 1 ? parts[1].replaceAll(',', '').toUpperCase().substring(0, 3) : '';
-
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -69,7 +70,6 @@ class _FeaturedCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Image with overlaid badges
             Expanded(
               child: ClipRRect(
                 borderRadius: const BorderRadius.vertical(
@@ -85,7 +85,7 @@ class _FeaturedCard extends StatelessWidget {
                       errorWidget: (_, __, ___) =>
                           Container(color: AppColors.backgroundLight),
                     ),
-                    // Date badge top-left
+                    // Date badge
                     Positioned(
                       top: 10,
                       left: 10,
@@ -100,14 +100,14 @@ class _FeaturedCard extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              day,
+                              _day,
                               style: AppTextStyles.bodyLarge.copyWith(
                                   color: AppColors.primary,
                                   fontSize: 16,
                                   fontWeight: FontWeight.w700),
                             ),
                             Text(
-                              month,
+                              _month,
                               style: AppTextStyles.bodySmall.copyWith(
                                   color: AppColors.primary, fontSize: 10),
                             ),
@@ -115,33 +115,43 @@ class _FeaturedCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                    // Bookmark top-right
+                    // Bookmark button – rebuilds when FavoritesService changes
                     Positioned(
                       top: 10,
                       right: 10,
-                      child: Container(
-                        width: 32,
-                        height: 32,
-                        decoration: const BoxDecoration(
-                          color: AppColors.white,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          event.isFavourite
-                              ? Icons.bookmark_rounded
-                              : Icons.bookmark_border_rounded,
-                          size: 16,
-                          color: event.isFavourite
-                              ? AppColors.primary
-                              : AppColors.iconGray,
-                        ),
+                      child: ListenableBuilder(
+                        listenable: FavoritesService.instance,
+                        builder: (_, __) {
+                          final isFav =
+                              FavoritesService.instance.isFavorite(event.id);
+                          return GestureDetector(
+                            onTap: () => FavoritesService.instance
+                                .toggle(event.id, event: event),
+                            child: Container(
+                              width: 32,
+                              height: 32,
+                              decoration: const BoxDecoration(
+                                color: AppColors.white,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                isFav
+                                    ? Icons.bookmark_rounded
+                                    : Icons.bookmark_border_rounded,
+                                size: 16,
+                                color: isFav
+                                    ? AppColors.primary
+                                    : AppColors.iconGray,
+                              ),
+                            ),
+                          );
+                        },
                       ),
                     ),
                   ],
                 ),
               ),
             ),
-            // Card content below image
             Padding(
               padding: const EdgeInsets.all(12),
               child: Column(
@@ -154,15 +164,15 @@ class _FeaturedCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 6),
-                  // Attendee avatars + count
                   Row(
                     children: [
                       _AvatarStack(),
                       const SizedBox(width: 6),
                       Text(
                         '+${event.attendeeCount > 20 ? '20' : event.attendeeCount} Going',
-                        style: AppTextStyles.bodySmall
-                            .copyWith(color: AppColors.primary, fontWeight: FontWeight.w600),
+                        style: AppTextStyles.bodySmall.copyWith(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.w600),
                       ),
                     ],
                   ),
@@ -224,8 +234,9 @@ class _AvatarStack extends StatelessWidget {
   }
 }
 
-// ── Horizontal Card (Nearby You row) ──────────────────────────────────────────
-
+// ─────────────────────────────────────────────────────────────────────────────
+// Horizontal card
+// ─────────────────────────────────────────────────────────────────────────────
 class _HorizontalCard extends StatelessWidget {
   const _HorizontalCard({required this.event, this.onTap});
   final EventModel event;
@@ -250,7 +261,7 @@ class _HorizontalCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-            // Image
+            // Thumbnail
             ClipRRect(
               borderRadius: const BorderRadius.horizontal(
                 left: Radius.circular(AppDimens.radiusCard),
@@ -270,7 +281,7 @@ class _HorizontalCard extends StatelessWidget {
                 ),
               ),
             ),
-            // Details
+            // Info
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.all(12),
@@ -311,17 +322,26 @@ class _HorizontalCard extends StatelessWidget {
                 ),
               ),
             ),
-            // Bookmark
+            // Bookmark – rebuilds reactively
             Padding(
               padding: const EdgeInsets.only(right: 12),
-              child: Icon(
-                event.isFavourite
-                    ? Icons.bookmark_rounded
-                    : Icons.bookmark_border_rounded,
-                color: event.isFavourite
-                    ? AppColors.primary
-                    : AppColors.iconGray,
-                size: AppDimens.iconSm,
+              child: ListenableBuilder(
+                listenable: FavoritesService.instance,
+                builder: (_, __) {
+                  final isFav =
+                      FavoritesService.instance.isFavorite(event.id);
+                  return GestureDetector(
+                    onTap: () => FavoritesService.instance
+                        .toggle(event.id, event: event),
+                    child: Icon(
+                      isFav
+                          ? Icons.bookmark_rounded
+                          : Icons.bookmark_border_rounded,
+                      color: isFav ? AppColors.primary : AppColors.iconGray,
+                      size: AppDimens.iconSm,
+                    ),
+                  );
+                },
               ),
             ),
           ],
@@ -331,8 +351,9 @@ class _HorizontalCard extends StatelessWidget {
   }
 }
 
-// ── Vertical Card (See All grid) ───────────────────────────────────────────────
-
+// ─────────────────────────────────────────────────────────────────────────────
+// Vertical card
+// ─────────────────────────────────────────────────────────────────────────────
 class _VerticalCard extends StatelessWidget {
   const _VerticalCard({required this.event, this.onTap});
   final EventModel event;

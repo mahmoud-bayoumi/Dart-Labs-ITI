@@ -10,7 +10,7 @@ class SearchViewModel extends ChangeNotifier {
     _loadAllEvents();
   }
 
-  final _repo = const EventRepositoryImpl();
+  final _repo = EventRepositoryImpl();
 
   bool _isLoading = false;
   bool _hasSearched = false;

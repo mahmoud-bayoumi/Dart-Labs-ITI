@@ -3,11 +3,12 @@ import 'package:eventer_app/app/routes.dart';
 import 'package:eventer_app/core/constants/app_colors.dart';
 import 'package:eventer_app/core/constants/app_dimens.dart';
 import 'package:eventer_app/core/constants/app_text_styles.dart';
+import 'package:eventer_app/core/locale/app_localizations_x.dart';
+import 'package:eventer_app/core/utils/storage_service.dart';
 import 'package:eventer_app/presentation/auth/view/views/auth_back_app_bar.dart';
 import 'package:eventer_app/presentation/auth/view/views/otp_code_fields.dart';
 import 'package:eventer_app/widgets/app_button.dart';
 
-/// Verification screen — OTP code entry.
 class VerificationScreen extends StatefulWidget {
   const VerificationScreen({super.key});
   @override
@@ -15,7 +16,12 @@ class VerificationScreen extends StatefulWidget {
 }
 
 class _VerificationScreenState extends State<VerificationScreen> {
-  void _verify() => Navigator.pushReplacementNamed(context, AppRoutes.main);
+  Future<void> _verify() async {
+    await StorageService.instance.setLoggedIn(true);
+    if (mounted) {
+      Navigator.pushReplacementNamed(context, AppRoutes.main);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +33,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Verification', style: AppTextStyles.h1),
+            Text(context.l10n.verification, style: AppTextStyles.h1),
             const SizedBox(height: 12),
             Text(
               'We have sent a verification code to\nyour email address.',
@@ -39,7 +45,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
               onChanged: (_) {},
             ),
             const SizedBox(height: 40),
-            AppButton(label: 'Verify', onPressed: _verify),
+            AppButton(label: context.l10n.verifyCode, onPressed: _verify),
             const SizedBox(height: 24),
             Center(
               child: TextButton(
@@ -50,7 +56,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
                     style: AppTextStyles.body,
                     children: [
                       TextSpan(
-                        text: 'Resend',
+                        text: context.l10n.resendCode,
                         style: AppTextStyles.body
                             .copyWith(color: AppColors.primary),
                       ),

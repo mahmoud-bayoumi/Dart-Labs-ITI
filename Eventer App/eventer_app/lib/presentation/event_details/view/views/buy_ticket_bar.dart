@@ -3,7 +3,7 @@ import 'package:eventer_app/core/constants/app_dimens.dart';
 import 'package:eventer_app/widgets/app_button.dart';
 import 'package:flutter/material.dart';
 
-/// Bottom-anchored bar with the "BUY TICKET $<price>" button.
+/// Bottom-anchored bar with the "BUY TICKET `$price`" button.
 class BuyTicketBar extends StatelessWidget {
   const BuyTicketBar({
     super.key,

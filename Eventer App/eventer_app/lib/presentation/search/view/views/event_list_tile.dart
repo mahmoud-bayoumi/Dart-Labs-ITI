@@ -2,10 +2,9 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:eventer_app/core/constants/app_colors.dart';
 import 'package:eventer_app/core/constants/app_text_styles.dart';
 import 'package:eventer_app/data/models/event_model.dart';
+import 'package:eventer_app/data/repositories/favorites_service.dart';
 import 'package:flutter/material.dart';
 
-/// Event list row used on the "See All / Events" screen: square thumbnail,
-/// date, title, venue and a trailing bookmark icon.
 class EventListTile extends StatelessWidget {
   const EventListTile({super.key, required this.event, this.onTap});
 
@@ -14,6 +13,7 @@ class EventListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isFav = FavoritesService.instance.isFavorite(event.id);
     return InkWell(
       onTap: onTap,
       child: Padding(
@@ -21,7 +21,6 @@ class EventListTile extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Square thumbnail
             ClipRRect(
               borderRadius: BorderRadius.circular(12),
               child: CachedNetworkImage(
@@ -78,14 +77,17 @@ class EventListTile extends StatelessWidget {
                 ],
               ),
             ),
-            Icon(
-              event.isFavourite
-                  ? Icons.bookmark_rounded
-                  : Icons.bookmark_border_rounded,
-              color: event.isFavourite
-                  ? AppColors.primary
-                  : AppColors.iconGray,
-              size: 20,
+            GestureDetector(
+              onTap: () => FavoritesService.instance.toggle(event.id),
+              child: Icon(
+                isFav
+                    ? Icons.bookmark_rounded
+                    : Icons.bookmark_border_rounded,
+                color: isFav
+                    ? AppColors.primary
+                    : AppColors.iconGray,
+                size: 20,
+              ),
             ),
           ],
         ),

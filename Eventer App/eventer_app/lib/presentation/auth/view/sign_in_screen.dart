@@ -3,6 +3,8 @@ import 'package:eventer_app/app/routes.dart';
 import 'package:eventer_app/core/constants/app_colors.dart';
 import 'package:eventer_app/core/constants/app_dimens.dart';
 import 'package:eventer_app/core/constants/app_text_styles.dart';
+import 'package:eventer_app/core/locale/app_localizations_x.dart';
+import 'package:eventer_app/core/utils/storage_service.dart';
 import 'package:eventer_app/presentation/auth/view/views/event_hub_logo_small.dart';
 import 'package:eventer_app/presentation/auth/view/views/google_icon.dart';
 import 'package:eventer_app/presentation/auth/view/views/or_divider.dart';
@@ -11,11 +13,6 @@ import 'package:eventer_app/presentation/auth/viewmodel/auth_viewmodel.dart';
 import 'package:eventer_app/widgets/app_button.dart';
 import 'package:eventer_app/widgets/app_text_field.dart';
 
-/// Sign In screen — pixel-matched to Figma.
-/// - Gradient logo at top center
-/// - Toggle switch for Remember Me
-/// - Arrow icon in Sign In button
-/// - Google / Facebook outlined buttons
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key});
 
@@ -33,6 +30,18 @@ class _SignInScreenState extends State<SignInScreen> {
   void initState() {
     super.initState();
     _vm = AuthViewModel();
+    _loadRemembered();
+  }
+
+  Future<void> _loadRemembered() async {
+    final creds = await StorageService.instance.getRememberedCredentials();
+    if (creds != null && mounted) {
+      _emailCtrl.text = creds['email'] ?? '';
+      _passCtrl.text = creds['password'] ?? '';
+      if (_emailCtrl.text.isNotEmpty) {
+        _vm.toggleRememberMe();
+      }
+    }
   }
 
   @override
@@ -46,8 +55,13 @@ class _SignInScreenState extends State<SignInScreen> {
   Future<void> _submit() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     final ok = await _vm.signIn(_emailCtrl.text, _passCtrl.text);
-    if (ok && mounted) {
+    if (!mounted) return;
+    if (ok) {
       Navigator.pushReplacementNamed(context, AppRoutes.main);
+    } else if (_vm.errorMessage != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(_vm.errorMessage!)),
+      );
     }
   }
 
@@ -75,17 +89,14 @@ class _SignInScreenState extends State<SignInScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const SizedBox(height: 16),
-                      // ── Logo ────────────────────────────────────────────
                       const Center(child: EventHubLogoSmall()),
                       const SizedBox(height: 32),
-                      // ── "Sign in" heading ────────────────────────────────
-                      Text('Sign in', style: AppTextStyles.h1.copyWith(
+                      Text(context.l10n.signIn, style: AppTextStyles.h1.copyWith(
                         fontSize: 28,
                         fontWeight: FontWeight.w700,
                         color: AppColors.textPrimary,
                       )),
                       const SizedBox(height: 28),
-                      // ── Email field ──────────────────────────────────────
                       AppTextField(
                         controller: _emailCtrl,
                         hint: 'abc@email.com',
@@ -100,7 +111,6 @@ class _SignInScreenState extends State<SignInScreen> {
                             (v == null || v.isEmpty) ? 'Enter email' : null,
                       ),
                       const SizedBox(height: 16),
-                      // ── Password field ───────────────────────────────────
                       AppTextField(
                         controller: _passCtrl,
                         hint: 'Your password',
@@ -125,7 +135,6 @@ class _SignInScreenState extends State<SignInScreen> {
                             (v == null || v.isEmpty) ? 'Enter password' : null,
                       ),
                       const SizedBox(height: 12),
-                      // ── Remember Me + Forgot Password ────────────────────
                       Row(
                         children: [
                           Switch(
@@ -142,7 +151,7 @@ class _SignInScreenState extends State<SignInScreen> {
                             onTap: () => Navigator.pushNamed(
                                 context, AppRoutes.resetPassword),
                             child: Text(
-                              'Forgot Password?',
+                              context.l10n.forgotPassword,
                               style: AppTextStyles.body
                                   .copyWith(color: AppColors.primary),
                             ),
@@ -150,26 +159,22 @@ class _SignInScreenState extends State<SignInScreen> {
                         ],
                       ),
                       const SizedBox(height: 28),
-                      // ── Sign In button ───────────────────────────────────
                       AppButton(
-                        label: 'SIGN IN',
+                        label: context.l10n.signIn.toUpperCase(),
                         onPressed: _submit,
                         isLoading: _vm.isLoading,
                         trailing: const Icon(Icons.arrow_forward_rounded,
                             color: AppColors.white),
                       ),
                       const SizedBox(height: 24),
-                      // ── OR divider ───────────────────────────────────────
                       const OrDivider(),
                       const SizedBox(height: 16),
-                      // ── Google button ────────────────────────────────────
                       SocialButton(
                         icon: const GoogleIcon(),
                         label: 'Login with Google',
                         onPressed: () {},
                       ),
                       const SizedBox(height: 12),
-                      // ── Facebook button ──────────────────────────────────
                       SocialButton(
                         icon: const Icon(Icons.facebook_rounded,
                             color: Color(0xFF1877F2), size: 24),
@@ -177,18 +182,17 @@ class _SignInScreenState extends State<SignInScreen> {
                         onPressed: () {},
                       ),
                       const SizedBox(height: 28),
-                      // ── Sign up link ─────────────────────────────────────
                       Center(
                         child: GestureDetector(
                           onTap: () =>
                               Navigator.pushNamed(context, AppRoutes.signUp),
                           child: RichText(
                             text: TextSpan(
-                              text: "Don't have an account?  ",
+                              text: '${context.l10n.dontHaveAccount}  ',
                               style: AppTextStyles.body,
                               children: [
                                 TextSpan(
-                                  text: 'Sign up',
+                                  text: context.l10n.signUp,
                                   style: AppTextStyles.body
                                       .copyWith(color: AppColors.primary),
                                 ),

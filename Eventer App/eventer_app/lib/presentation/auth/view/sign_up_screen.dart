@@ -3,12 +3,12 @@ import 'package:eventer_app/app/routes.dart';
 import 'package:eventer_app/core/constants/app_colors.dart';
 import 'package:eventer_app/core/constants/app_dimens.dart';
 import 'package:eventer_app/core/constants/app_text_styles.dart';
+import 'package:eventer_app/core/locale/app_localizations_x.dart';
 import 'package:eventer_app/presentation/auth/view/views/auth_back_app_bar.dart';
 import 'package:eventer_app/presentation/auth/viewmodel/auth_viewmodel.dart';
 import 'package:eventer_app/widgets/app_button.dart';
 import 'package:eventer_app/widgets/app_text_field.dart';
 
-/// Sign Up screen.
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
   @override
@@ -62,11 +62,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Sign up', style: AppTextStyles.h1),
+                  Text(context.l10n.signUp, style: AppTextStyles.h1),
                   const SizedBox(height: 32),
                   AppTextField(
                     controller: _nameCtrl,
-                    hint: 'Full name',
+                    hint: context.l10n.fullName,
                     keyboardType: TextInputType.name,
                     textInputAction: TextInputAction.next,
                     leadingIcon: const Icon(Icons.person_outline_rounded,
@@ -77,7 +77,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   const SizedBox(height: 16),
                   AppTextField(
                     controller: _emailCtrl,
-                    hint: 'abc@email.com',
+                    hint: context.l10n.emailHint,
                     keyboardType: TextInputType.emailAddress,
                     textInputAction: TextInputAction.next,
                     leadingIcon: const Icon(Icons.email_outlined,
@@ -88,7 +88,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   const SizedBox(height: 16),
                   AppTextField(
                     controller: _passCtrl,
-                    hint: 'Your password',
+                    hint: context.l10n.passwordHint,
                     obscureText: _vm.obscurePassword,
                     textInputAction: TextInputAction.next,
                     leadingIcon: const Icon(Icons.lock_outline_rounded,
@@ -110,7 +110,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   const SizedBox(height: 16),
                   AppTextField(
                     controller: _confirmCtrl,
-                    hint: 'Confirm password',
+                    hint: context.l10n.confirmPassword,
                     obscureText: _vm.obscureConfirmPassword,
                     textInputAction: TextInputAction.done,
                     leadingIcon: const Icon(Icons.lock_outline_rounded,
@@ -131,7 +131,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   ),
                   const SizedBox(height: 32),
                   AppButton(
-                    label: 'Sign up',
+                    label: context.l10n.signUp,
                     onPressed: _submit,
                     isLoading: _vm.isLoading,
                   ),
@@ -141,13 +141,17 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       onTap: () => Navigator.pop(context),
                       child: RichText(
                         text: TextSpan(
-                          text: 'Already have an account?  ',
+                          text: '${context.l10n.alreadyHaveAccount}  ',
                           style: AppTextStyles.body,
                           children: [
                             TextSpan(
-                              text: 'Sign in',
+                              text: context.l10n.signIn,
                               style: AppTextStyles.body
                                   .copyWith(color: AppColors.primary),
+                            ),
+                            TextSpan(
+                              text: '  ',
+                              style: AppTextStyles.body,
                             ),
                           ],
                         ),

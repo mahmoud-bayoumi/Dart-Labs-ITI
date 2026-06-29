@@ -1,18 +1,38 @@
 import 'package:flutter/material.dart';
+import 'package:eventer_app/core/utils/storage_service.dart';
 
-/// ViewModel for the Splash screen.
-/// Handles the timed auto-navigation to onboarding.
+enum SplashDestination { onboarding, signIn, main }
+
 class SplashViewModel extends ChangeNotifier {
   SplashViewModel() {
-    _startTimer();
+    _start();
   }
 
-  bool _navigateToOnboarding = false;
-  bool get navigateToOnboarding => _navigateToOnboarding;
+  SplashDestination? _destination;
+  SplashDestination? get destination => _destination;
 
-  Future<void> _startTimer() async {
+  Future<void> _start() async {
     await Future.delayed(const Duration(seconds: 2));
-    _navigateToOnboarding = true;
+    final storage = StorageService.instance;
+
+    if (!await storage.isOnboardingDone()) {
+      _destination = SplashDestination.onboarding;
+    } else if (await storage.isLoggedIn()) {
+      _destination = SplashDestination.main;
+    } else if (await storage.hasRememberedCredentials()) {
+      final creds = await storage.getRememberedCredentials();
+      final user = await storage.getSignedUpUser();
+      if (creds != null && user != null &&
+          creds['email'] == user['email'] &&
+          creds['password'] == user['password']) {
+        await storage.setLoggedIn(true);
+        _destination = SplashDestination.main;
+      } else {
+        _destination = SplashDestination.signIn;
+      }
+    } else {
+      _destination = SplashDestination.signIn;
+    }
     notifyListeners();
   }
 }

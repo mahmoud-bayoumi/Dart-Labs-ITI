@@ -1,5 +1,6 @@
 import 'package:eventer_app/core/constants/app_colors.dart';
 import 'package:eventer_app/core/constants/app_text_styles.dart';
+import 'package:eventer_app/core/locale/app_localizations_x.dart';
 import 'package:flutter/material.dart';
 
 /// App bar for the Notifications screen: back arrow, "Notification" title and
@@ -25,7 +26,7 @@ class NotificationsAppBar extends StatelessWidget {
           ),
           const SizedBox(width: 16),
           Expanded(
-            child: Text('Notification', style: AppTextStyles.h2),
+            child: Text(context.l10n.notifications, style: AppTextStyles.h2),
           ),
           const Icon(Icons.more_vert_rounded, color: AppColors.textPrimary),
         ],

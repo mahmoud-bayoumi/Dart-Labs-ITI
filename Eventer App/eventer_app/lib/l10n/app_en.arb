@@ -1,0 +1,250 @@
+{
+  "@@locale": "en",
+
+  "appName": "EventHub",
+  "@appName": { "description": "Application name" },
+
+  "splashTagline": "EventHub",
+  "@splashTagline": { "description": "Tagline shown on splash screen" },
+
+  "getStarted": "Get Started",
+  "@getStarted": { "description": "Primary CTA on last onboarding screen" },
+
+  "next": "NEXT",
+  "@next": { "description": "Next button on onboarding screens" },
+
+  "skip": "SKIP",
+  "@skip": { "description": "Skip onboarding button" },
+
+  "onboardingTitle1": "Explore Upcoming\nEvents Nearby",
+  "@onboardingTitle1": {},
+
+  "onboardingTitle2": "To Get The Event\nTickets",
+  "@onboardingTitle2": {},
+
+  "onboardingTitle3": "Favorite Events",
+  "@onboardingTitle3": {},
+
+  "onboardingSubtitle1": "In publishing and graphic design, Lorem ipsum is a placeholder text commonly used to demonstrate.",
+  "@onboardingSubtitle1": {},
+
+  "onboardingSubtitle2": "In publishing and graphic design, Lorem ipsum is a placeholder text commonly used to demonstrate.",
+  "@onboardingSubtitle2": {},
+
+  "onboardingSubtitle3": "In publishing and graphic design, Lorem ipsum is a placeholder text commonly used to demonstrate.",
+  "@onboardingSubtitle3": {},
+
+  "signIn": "Sign In",
+  "@signIn": {},
+
+  "signUp": "Sign Up",
+  "@signUp": {},
+
+  "email": "Email",
+  "@email": {},
+
+  "emailHint": "Enter your email",
+  "@emailHint": {},
+
+  "password": "Password",
+  "@password": {},
+
+  "passwordHint": "Enter your password",
+  "@passwordHint": {},
+
+  "confirmPassword": "Confirm Password",
+  "@confirmPassword": {},
+
+  "fullName": "Full Name",
+  "@fullName": {},
+
+  "forgotPassword": "Forgot Password?",
+  "@forgotPassword": {},
+
+  "orSignInWith": "OR",
+  "@orSignInWith": {},
+
+  "dontHaveAccount": "Don't have an account?",
+  "@dontHaveAccount": {},
+
+  "alreadyHaveAccount": "Already have an account?",
+  "@alreadyHaveAccount": {},
+
+  "resetPassword": "Reset Password",
+  "@resetPassword": {},
+
+  "sendCode": "SEND CODE",
+  "@sendCode": {},
+
+  "verification": "Verification",
+  "@verification": {},
+
+  "verifyCode": "VERIFY CODE",
+  "@verifyCode": {},
+
+  "resendCode": "Resend Code",
+  "@resendCode": {},
+
+  "home": "Home",
+  "@home": {},
+
+  "search": "Search",
+  "@search": {},
+
+  "searchHint": "Search...",
+  "@searchHint": {},
+
+  "map": "Map",
+  "@map": {},
+
+  "profile": "Profile",
+  "@profile": {},
+
+  "upcomingEvents": "Upcoming Events",
+  "@upcomingEvents": {},
+
+  "seeAll": "See All",
+  "@seeAll": {},
+
+  "nearbyYou": "Nearby You",
+  "@nearbyYou": {},
+
+  "categories": "Categories",
+  "@categories": {},
+
+  "eventDetails": "Event Details",
+  "@eventDetails": {},
+
+  "about": "About",
+  "@about": {},
+
+  "venue": "Venue",
+  "@venue": {},
+
+  "buyTicket": "BUY TICKET",
+  "@buyTicket": {},
+
+  "filterTitle": "Filter",
+  "@filterTitle": {},
+
+  "timeAndDate": "Time & Date",
+  "@timeAndDate": {},
+
+  "today": "Today",
+  "@today": {},
+
+  "tomorrow": "Tomorrow",
+  "@tomorrow": {},
+
+  "thisWeek": "This week",
+  "@thisWeek": {},
+
+  "chooseFromCalendar": "Choose from calendar",
+  "@chooseFromCalendar": {},
+
+  "location": "Location",
+  "@location": {},
+
+  "selectPriceRange": "Select price range",
+  "@selectPriceRange": {},
+
+  "reset": "RESET",
+  "@reset": {},
+
+  "apply": "APPLY",
+  "@apply": {},
+
+  "notifications": "Notifications",
+  "@notifications": {},
+
+  "noNotifications": "No Notifications Yet",
+  "@noNotifications": {},
+
+  "noNotificationsSubtitle": "You have no notifications at the moment. Check back later.",
+  "@noNotificationsSubtitle": {},
+
+  "aboutMe": "About Me",
+  "@aboutMe": {},
+
+  "interest": "Interest",
+  "@interest": {},
+
+  "editProfile": "Edit Profile",
+  "@editProfile": {},
+
+  "follow": "Follow",
+  "@follow": {},
+
+  "following": "Following",
+  "@following": {},
+
+  "followers": "Followers",
+  "@followers": {},
+
+  "message": "Message",
+  "@message": {},
+
+  "aboutTab": "ABOUT",
+  "@aboutTab": {},
+
+  "eventTab": "EVENT",
+  "@eventTab": {},
+
+  "reviewsTab": "REVIEWS",
+  "@reviewsTab": {},
+
+  "readMore": "Read More",
+  "@readMore": {},
+
+  "readLess": "Read Less",
+  "@readLess": {},
+
+  "change": "CHANGE",
+  "@change": {},
+
+  "noResults": "No results found",
+  "@noResults": {},
+
+  "noEventsYet": "No Events Yet",
+  "@noEventsYet": {},
+
+  "noEventsSubtitle": "This organizer has no upcoming events.",
+  "@noEventsSubtitle": {},
+
+  "language": "Language",
+  "@language": {},
+
+  "english": "English",
+  "@english": {},
+
+  "arabic": "العربية",
+  "@arabic": {},
+
+  "sports": "Sports",
+  "@sports": {},
+
+  "music": "Music",
+  "@music": {},
+
+  "art": "Art",
+  "@art": {},
+
+  "food": "Food",
+  "@food": {},
+
+  "tech": "Tech",
+  "@tech": {},
+
+  "movie": "Movie",
+  "@movie": {},
+
+  "mapView": "Map View",
+  "@mapView": {},
+
+  "joinedEventFormat": "{count} people",
+  "@joinedEventFormat": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  }
+}

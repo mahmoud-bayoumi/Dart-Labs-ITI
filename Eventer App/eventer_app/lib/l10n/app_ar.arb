@@ -1,0 +1,104 @@
+{
+  "@@locale": "ar",
+
+  "appName": "EventHub",
+  "splashTagline": "EventHub",
+
+  "getStarted": "ابدأ الآن",
+  "next": "التالي",
+  "skip": "تخطي",
+
+  "onboardingTitle1": "استكشف الأحداث\nالقادمة بالقرب منك",
+  "onboardingTitle2": "احصل على تذاكر\nالأحداث",
+  "onboardingTitle3": "الأحداث المفضلة",
+
+  "onboardingSubtitle1": "في النشر والتصميم الجرافيكي، النص الوهمي هو نص عنصر نائب شائع الاستخدام.",
+  "onboardingSubtitle2": "في النشر والتصميم الجرافيكي، النص الوهمي هو نص عنصر نائب شائع الاستخدام.",
+  "onboardingSubtitle3": "في النشر والتصميم الجرافيكي، النص الوهمي هو نص عنصر نائب شائع الاستخدام.",
+
+  "signIn": "تسجيل الدخول",
+  "signUp": "إنشاء حساب",
+
+  "email": "البريد الإلكتروني",
+  "emailHint": "أدخل بريدك الإلكتروني",
+  "password": "كلمة المرور",
+  "passwordHint": "أدخل كلمة المرور",
+  "confirmPassword": "تأكيد كلمة المرور",
+  "fullName": "الاسم الكامل",
+
+  "forgotPassword": "نسيت كلمة المرور؟",
+  "orSignInWith": "أو",
+  "dontHaveAccount": "ليس لديك حساب؟",
+  "alreadyHaveAccount": "لديك حساب بالفعل؟",
+
+  "resetPassword": "إعادة تعيين كلمة المرور",
+  "sendCode": "إرسال الرمز",
+  "verification": "التحقق",
+  "verifyCode": "تحقق من الرمز",
+  "resendCode": "إعادة إرسال الرمز",
+
+  "home": "الرئيسية",
+  "search": "بحث",
+  "searchHint": "ابحث...",
+  "map": "الخريطة",
+  "profile": "الملف الشخصي",
+
+  "upcomingEvents": "الأحداث القادمة",
+  "seeAll": "عرض الكل",
+  "nearbyYou": "بالقرب منك",
+  "categories": "الفئات",
+
+  "eventDetails": "تفاصيل الحدث",
+  "about": "عن الحدث",
+  "venue": "المكان",
+  "buyTicket": "شراء تذكرة",
+
+  "filterTitle": "تصفية",
+  "timeAndDate": "الوقت والتاريخ",
+  "today": "اليوم",
+  "tomorrow": "غداً",
+  "thisWeek": "هذا الأسبوع",
+  "chooseFromCalendar": "اختر من التقويم",
+  "location": "الموقع",
+  "selectPriceRange": "حدد النطاق السعري",
+  "reset": "إعادة تعيين",
+  "apply": "تطبيق",
+
+  "notifications": "الإشعارات",
+  "noNotifications": "لا توجد إشعارات بعد",
+  "noNotificationsSubtitle": "ليس لديك إشعارات في الوقت الحالي. تحقق لاحقاً.",
+
+  "aboutMe": "نبذة عني",
+  "interest": "الاهتمامات",
+  "editProfile": "تعديل الملف الشخصي",
+  "follow": "متابعة",
+  "following": "جاري المتابعة",
+  "followers": "المتابعون",
+  "message": "رسالة",
+
+  "aboutTab": "عن المنظم",
+  "eventTab": "الأحداث",
+  "reviewsTab": "التقييمات",
+  "readMore": "اقرأ المزيد",
+  "readLess": "اقرأ أقل",
+  "change": "تغيير",
+
+  "noResults": "لا توجد نتائج",
+  "noEventsYet": "لا توجد أحداث بعد",
+  "noEventsSubtitle": "لا توجد أحداث قادمة لهذا المنظم.",
+
+  "language": "اللغة",
+  "english": "English",
+  "arabic": "العربية",
+
+  "sports": "رياضة",
+  "music": "موسيقى",
+  "art": "فن",
+  "food": "طعام",
+  "tech": "تقنية",
+  "movie": "أفلام",
+
+  "mapView": "عرض الخريطة",
+
+  "joinedEventFormat": "{count} شخص"
+}

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:eventer_app/core/constants/app_colors.dart';
 import 'package:eventer_app/core/constants/app_dimens.dart';
+import 'package:eventer_app/core/locale/app_localizations_x.dart';
 import 'package:eventer_app/presentation/notifications/view/views/notifications_app_bar.dart';
 import 'package:eventer_app/presentation/notifications/view/views/notification_tile.dart';
 import 'package:eventer_app/presentation/notifications/viewmodel/notifications_viewmodel.dart';
@@ -52,9 +53,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   child: _vm.isLoading
                       ? const LoadingIndicator()
                       : _vm.notifications.isEmpty
-                          ? const EmptyState(
-                              title: 'No Notifications',
-                              subtitle: 'You have no notifications yet.',
+                          ? EmptyState(
+                              title: context.l10n.noNotifications,
+                              subtitle: context.l10n.noNotificationsSubtitle,
                             )
                           : ListView.separated(
                               padding: const EdgeInsets.symmetric(
