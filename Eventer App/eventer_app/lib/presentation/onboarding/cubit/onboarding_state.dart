@@ -6,6 +6,9 @@ sealed class OnboardingState extends Equatable {
   List<Object> get props => [];
 }
 
-final class OnboardingInitial extends OnboardingState {
-  const OnboardingInitial();
+final class OnboardingPageState extends OnboardingState {
+  const OnboardingPageState(this.currentPage);
+  final int currentPage;
+  @override
+  List<Object> get props => [currentPage];
 }

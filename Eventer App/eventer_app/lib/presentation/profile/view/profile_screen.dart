@@ -3,6 +3,7 @@ import 'package:eventer_app/core/constants/app_colors.dart';
 import 'package:eventer_app/core/constants/app_text_styles.dart';
 import 'package:eventer_app/core/locale/app_localizations_x.dart';
 import 'package:eventer_app/core/utils/storage_service.dart';
+import 'package:eventer_app/presentation/profile/cubit/profile_cubit.dart';
 import 'package:eventer_app/presentation/profile/view/views/profile_about_tab.dart';
 import 'package:eventer_app/presentation/profile/view/views/profile_action_buttons.dart';
 import 'package:eventer_app/presentation/profile/view/views/profile_event_tab.dart';
@@ -10,39 +11,32 @@ import 'package:eventer_app/presentation/profile/view/views/profile_header.dart'
 import 'package:eventer_app/presentation/profile/view/views/profile_reviews_tab.dart';
 import 'package:eventer_app/presentation/profile/view/views/profile_saved_tab.dart';
 import 'package:eventer_app/presentation/profile/view/views/profile_tab_bar.dart';
-import 'package:eventer_app/presentation/profile/viewmodel/profile_viewmodel.dart';
 import 'package:eventer_app/widgets/error_state.dart';
 import 'package:eventer_app/widgets/loading_indicator.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-class ProfileScreen extends StatefulWidget {
+/// Fully stateless — all state (user, tickets, active tab) lives in [ProfileCubit].
+class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
   @override
-  State<ProfileScreen> createState() => _ProfileScreenState();
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => ProfileCubit(),
+      child: const _ProfileView(),
+    );
+  }
 }
 
-class _ProfileScreenState extends State<ProfileScreen> {
-  late final ProfileViewModel _vm;
-  int _tabIndex = 0;
+class _ProfileView extends StatelessWidget {
+  const _ProfileView();
 
-  @override
-  void initState() {
-    super.initState();
-    _vm = ProfileViewModel();
-  }
-
-  @override
-  void dispose() {
-    _vm.dispose();
-    super.dispose();
-  }
-
-  Future<void> _signOut() async {
+  Future<void> _signOut(BuildContext context) async {
     final storage = StorageService.instance;
     await storage.setLoggedIn(false);
     await storage.clearRememberedCredentials();
-    if (mounted) {
+    if (context.mounted) {
       Navigator.pushNamedAndRemoveUntil(
           context, AppRoutes.splash, (route) => false);
     }
@@ -53,40 +47,50 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Scaffold(
       backgroundColor: AppColors.white,
       body: SafeArea(
-        child: ListenableBuilder(
-          listenable: _vm,
-          builder: (context, _) {
-            if (_vm.isLoading) return const LoadingIndicator();
-            if (_vm.error != null) {
-              return ErrorState(message: _vm.error!);
+        child: BlocBuilder<ProfileCubit, ProfileState>(
+          builder: (context, state) {
+            if (state is ProfileLoading) return const LoadingIndicator();
+            if (state is ProfileFailure) {
+              return ErrorState(message: state.message);
             }
 
-            final user = _vm.user!;
+            final loaded = state as ProfileLoaded;
+            final user = loaded.user;
 
             return SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
+                  // ── App bar ───────────────────────────────────────────
                   _ProfileAppBar(isOwnProfile: true),
+
                   const SizedBox(height: 20),
+
+                  // ── Avatar + stats ────────────────────────────────────
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 24),
                     child: ProfileHeader(user: user),
                   ),
+
                   const SizedBox(height: 20),
+
+                  // ── Edit / Sign-out buttons ───────────────────────────
                   ProfileActionButtons(
                     mode: ProfileButtonMode.ownProfile,
                     onEdit: () {},
-                    onSignOut: _signOut,
+                    onSignOut: () => _signOut(context),
                   ),
+
                   const SizedBox(height: 28),
+
+                  // ── Tab bar ───────────────────────────────────────────
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 24),
                     child: Column(
                       children: [
                         ProfileTabBar(
-                          selectedIndex: _tabIndex,
-                          onTabChanged: (i) => setState(() => _tabIndex = i),
+                          selectedIndex: loaded.tabIndex,
+                          onTabChanged: context.read<ProfileCubit>().selectTab,
                           tabs: [
                             context.l10n.aboutTab,
                             context.l10n.eventTab,
@@ -99,11 +103,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ],
                     ),
                   ),
+
                   const SizedBox(height: 20),
+
+                  // ── Tab content ───────────────────────────────────────
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 24),
-                    child: _buildTabContent(user),
+                    child: _tabContent(loaded),
                   ),
+
                   const SizedBox(height: 40),
                 ],
               ),
@@ -114,15 +122,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildTabContent(dynamic user) {
-    switch (_tabIndex) {
+  Widget _tabContent(ProfileLoaded state) {
+    switch (state.tabIndex) {
       case 0:
         return ProfileAboutTab(
-          bio: user.bio as String,
+          bio: state.user.bio,
           interests: kDefaultInterests,
         );
       case 1:
-        return ProfileEventTab(organizerId: user.id as String);
+        return ProfileEventTab(organizerId: state.user.id);
       case 2:
         return const ProfileReviewsTab();
       case 3:
@@ -133,6 +141,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// App bar (stateless)
+// ─────────────────────────────────────────────────────────────────────────────
 class _ProfileAppBar extends StatelessWidget {
   const _ProfileAppBar({required this.isOwnProfile});
   final bool isOwnProfile;

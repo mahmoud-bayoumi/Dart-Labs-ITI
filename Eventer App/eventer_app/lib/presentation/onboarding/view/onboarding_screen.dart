@@ -1,10 +1,11 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:eventer_app/app/routes.dart';
 import 'package:eventer_app/core/constants/app_colors.dart';
 import 'package:eventer_app/core/utils/storage_service.dart';
+import 'package:eventer_app/presentation/onboarding/cubit/onboarding_cubit.dart';
 import 'package:eventer_app/presentation/onboarding/view/views/onboarding_bottom_panel.dart';
 import 'package:eventer_app/presentation/onboarding/view/views/onboarding_image_section.dart';
-import 'package:eventer_app/presentation/onboarding/viewmodel/onboarding_viewmodel.dart';
-import 'package:flutter/material.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -15,18 +16,10 @@ class OnboardingScreen extends StatefulWidget {
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
   final _pageController = PageController();
-  late final OnboardingViewModel _vm;
-
-  @override
-  void initState() {
-    super.initState();
-    _vm = OnboardingViewModel();
-  }
 
   @override
   void dispose() {
     _pageController.dispose();
-    _vm.dispose();
     super.dispose();
   }
 
@@ -37,8 +30,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     }
   }
 
-  Future<void> _next() async {
-    if (_vm.isLastPage) {
+  Future<void> _next(OnboardingCubit cubit) async {
+    if (cubit.isLastPage) {
       await _goToSignIn();
     } else {
       _pageController.nextPage(
@@ -50,27 +43,30 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.white,
-      body: ListenableBuilder(
-        listenable: _vm,
-        builder: (context, _) {
-          return Stack(
-            children: [
-              OnboardingImageSection(
-                pageController: _pageController,
-                onPageChanged: _vm.onPageChanged,
-              ),
-              OnboardingBottomPanel(
-                pageController: _pageController,
-                currentPage: _vm.currentPage,
-                isLastPage: _vm.isLastPage,
-                onSkip: _goToSignIn,
-                onNext: _next,
-              ),
-            ],
-          );
-        },
+    return BlocProvider(
+      create: (_) => OnboardingCubit(),
+      child: Scaffold(
+        backgroundColor: AppColors.white,
+        body: BlocBuilder<OnboardingCubit, OnboardingState>(
+          builder: (context, state) {
+            final cubit = context.read<OnboardingCubit>();
+            return Stack(
+              children: [
+                OnboardingImageSection(
+                  pageController: _pageController,
+                  onPageChanged: cubit.onPageChanged,
+                ),
+                OnboardingBottomPanel(
+                  pageController: _pageController,
+                  currentPage: cubit.currentPage,
+                  isLastPage: cubit.isLastPage,
+                  onSkip: _goToSignIn,
+                  onNext: () => _next(cubit),
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }

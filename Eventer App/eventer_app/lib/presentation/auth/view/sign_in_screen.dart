@@ -1,87 +1,91 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:eventer_app/app/routes.dart';
 import 'package:eventer_app/core/constants/app_colors.dart';
 import 'package:eventer_app/core/constants/app_dimens.dart';
 import 'package:eventer_app/core/constants/app_text_styles.dart';
 import 'package:eventer_app/core/locale/app_localizations_x.dart';
-import 'package:eventer_app/core/utils/storage_service.dart';
+import 'package:eventer_app/presentation/auth/cubit/auth_cubit.dart';
 import 'package:eventer_app/presentation/auth/view/views/event_hub_logo_small.dart';
 import 'package:eventer_app/presentation/auth/view/views/google_icon.dart';
 import 'package:eventer_app/presentation/auth/view/views/or_divider.dart';
 import 'package:eventer_app/presentation/auth/view/views/social_button.dart';
-import 'package:eventer_app/presentation/auth/viewmodel/auth_viewmodel.dart';
 import 'package:eventer_app/widgets/app_button.dart';
 import 'package:eventer_app/widgets/app_text_field.dart';
 
-class SignInScreen extends StatefulWidget {
+class SignInScreen extends StatelessWidget {
   const SignInScreen({super.key});
 
   @override
-  State<SignInScreen> createState() => _SignInScreenState();
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => AuthCubit()..loadRememberedCredentials(),
+      child: const _SignInBody(),
+    );
+  }
 }
 
-class _SignInScreenState extends State<SignInScreen> {
+class _SignInBody extends StatefulWidget {
+  const _SignInBody();
+
+  @override
+  State<_SignInBody> createState() => _SignInBodyState();
+}
+
+class _SignInBodyState extends State<_SignInBody> {
   final _formKey = GlobalKey<FormState>();
   final _emailCtrl = TextEditingController();
   final _passCtrl = TextEditingController();
-  late final AuthViewModel _vm;
-
-  @override
-  void initState() {
-    super.initState();
-    _vm = AuthViewModel();
-    _loadRemembered();
-  }
-
-  Future<void> _loadRemembered() async {
-    final creds = await StorageService.instance.getRememberedCredentials();
-    if (creds != null && mounted) {
-      _emailCtrl.text = creds['email'] ?? '';
-      _passCtrl.text = creds['password'] ?? '';
-      if (_emailCtrl.text.isNotEmpty) {
-        _vm.toggleRememberMe();
-      }
-    }
-  }
+  bool _preFilled = false;
 
   @override
   void dispose() {
     _emailCtrl.dispose();
     _passCtrl.dispose();
-    _vm.dispose();
     super.dispose();
   }
 
-  Future<void> _submit() async {
+  void _submit(BuildContext context) {
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    final ok = await _vm.signIn(_emailCtrl.text, _passCtrl.text);
-    if (!mounted) return;
-    if (ok) {
-      Navigator.pushReplacementNamed(context, AppRoutes.main);
-    } else if (_vm.errorMessage != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_vm.errorMessage!)),
-      );
-    }
+    context.read<AuthCubit>().signIn(_emailCtrl.text.trim(), _passCtrl.text);
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF5F5FF),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: RadialGradient(
-            center: Alignment(-0.5, -0.7),
-            radius: 0.65,
-            colors: [Color(0xFFDDDDFF), Color(0xFFF5F5FF)],
-          ),
-        ),
-        child: SafeArea(
-          child: ListenableBuilder(
-            listenable: _vm,
-            builder: (context, _) {
-              return SingleChildScrollView(
+    return BlocConsumer<AuthCubit, AuthState>(
+      listener: (context, state) {
+        // Pre-fill remembered credentials once
+        if (!_preFilled &&
+            state.prefillEmail != null &&
+            state.prefillEmail!.isNotEmpty) {
+          _emailCtrl.text = state.prefillEmail!;
+          _passCtrl.text = state.prefillPassword ?? '';
+          _preFilled = true;
+        }
+
+        if (state.isSuccess) {
+          Navigator.pushReplacementNamed(context, AppRoutes.main);
+        }
+        if (state.isFailure && state.errorMessage != null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(state.errorMessage!)),
+          );
+          context.read<AuthCubit>().reset();
+        }
+      },
+      builder: (context, state) {
+        return Scaffold(
+          backgroundColor: const Color(0xFFF5F5FF),
+          body: Container(
+            decoration: const BoxDecoration(
+              gradient: RadialGradient(
+                center: Alignment(-0.5, -0.7),
+                radius: 0.65,
+                colors: [Color(0xFFDDDDFF), Color(0xFFF5F5FF)],
+              ),
+            ),
+            child: SafeArea(
+              child: SingleChildScrollView(
                 padding: const EdgeInsets.all(AppDimens.pagePadding),
                 child: Form(
                   key: _formKey,
@@ -91,22 +95,22 @@ class _SignInScreenState extends State<SignInScreen> {
                       const SizedBox(height: 16),
                       const Center(child: EventHubLogoSmall()),
                       const SizedBox(height: 32),
-                      Text(context.l10n.signIn, style: AppTextStyles.h1.copyWith(
-                        fontSize: 28,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
-                      )),
+                      Text(
+                        context.l10n.signIn,
+                        style: AppTextStyles.h1.copyWith(
+                          fontSize: 28,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
                       const SizedBox(height: 28),
                       AppTextField(
                         controller: _emailCtrl,
                         hint: 'abc@email.com',
                         keyboardType: TextInputType.emailAddress,
                         textInputAction: TextInputAction.next,
-                        leadingIcon: const Icon(
-                          Icons.email_outlined,
-                          size: 20,
-                          color: AppColors.textSecondary,
-                        ),
+                        leadingIcon: const Icon(Icons.email_outlined,
+                            size: 20, color: AppColors.textSecondary),
                         validator: (v) =>
                             (v == null || v.isEmpty) ? 'Enter email' : null,
                       ),
@@ -114,17 +118,16 @@ class _SignInScreenState extends State<SignInScreen> {
                       AppTextField(
                         controller: _passCtrl,
                         hint: 'Your password',
-                        obscureText: _vm.obscurePassword,
+                        obscureText: state.obscurePassword,
                         textInputAction: TextInputAction.done,
-                        leadingIcon: const Icon(
-                          Icons.lock_outline_rounded,
-                          size: 20,
-                          color: AppColors.textSecondary,
-                        ),
+                        leadingIcon: const Icon(Icons.lock_outline_rounded,
+                            size: 20, color: AppColors.textSecondary),
                         trailingIcon: GestureDetector(
-                          onTap: _vm.togglePasswordVisibility,
+                          onTap: () => context
+                              .read<AuthCubit>()
+                              .togglePasswordVisibility(),
                           child: Icon(
-                            _vm.obscurePassword
+                            state.obscurePassword
                                 ? Icons.visibility_off_outlined
                                 : Icons.visibility_outlined,
                             size: 20,
@@ -138,8 +141,9 @@ class _SignInScreenState extends State<SignInScreen> {
                       Row(
                         children: [
                           Switch(
-                            value: _vm.rememberMe,
-                            onChanged: (_) => _vm.toggleRememberMe(),
+                            value: state.rememberMe,
+                            onChanged: (_) =>
+                                context.read<AuthCubit>().toggleRememberMe(),
                             activeThumbColor: AppColors.primary,
                             materialTapTargetSize:
                                 MaterialTapTargetSize.shrinkWrap,
@@ -161,8 +165,8 @@ class _SignInScreenState extends State<SignInScreen> {
                       const SizedBox(height: 28),
                       AppButton(
                         label: context.l10n.signIn.toUpperCase(),
-                        onPressed: _submit,
-                        isLoading: _vm.isLoading,
+                        onPressed: () => _submit(context),
+                        isLoading: state.isLoading,
                         trailing: const Icon(Icons.arrow_forward_rounded,
                             color: AppColors.white),
                       ),
@@ -205,11 +209,11 @@ class _SignInScreenState extends State<SignInScreen> {
                     ],
                   ),
                 ),
-              );
-            },
+              ),
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
 import 'package:eventer_app/core/utils/storage_service.dart';
+import 'package:flutter/material.dart';
 
 class AuthViewModel extends ChangeNotifier {
   bool _isLoading = false;
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
-  bool _rememberMe = false;
+  bool _rememberMe = true;
   String? _errorMessage;
 
   bool get isLoading => _isLoading;
